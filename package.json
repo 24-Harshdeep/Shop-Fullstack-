@@ -1,0 +1,12 @@
+{
+  "name": "ecommerce-website",
+  "version": "1.0.0",
+  "description": "## Core Purpose The E-Commerce Website enables users to buy and sell products online, promoting independence, entrepreneurship, and easy shopping. Users can purchase products directly or list their own products for sale.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

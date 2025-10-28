@@ -1,0 +1,9 @@
+echo "node_modules/
+.env
+.env.local
+dist/
+build/
+*.log
+*.sh
+.vscode/
+.idea/" > .gitignore
