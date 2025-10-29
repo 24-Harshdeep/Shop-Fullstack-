@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Google OAuth</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .container {
+            background: white;
+            color: #333;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #667eea;
+            text-align: center;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        .status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .status.success {
+            background: #28a745;
+            color: white;
+        }
+        .status.error {
+            background: #dc3545;
+            color: white;
+        }
+        .status.pending {
+            background: #ffc107;
+            color: #333;
+        }
+        code {
+            background: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .log {
+            background: #212529;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 10px;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            margin: 5px;
+        }
+        button:hover {
+            opacity: 0.9;
+            transform: scale(1.05);
+        }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Google OAuth Test Page</h1>
+        
+        <div class="test-section">
+            <h3>1. Environment Check</h3>
+            <p><strong>Backend URL:</strong> <code id="backendUrl"></code></p>
+            <p><strong>Frontend URL:</strong> <code id="frontendUrl"></code></p>
+            <p><strong>Google Client ID:</strong> <code id="clientId"></code></p>
+            <p><strong>Status:</strong> <span class="status pending" id="envStatus">Checking...</span></p>
+        </div>
+
+        <div class="test-section">
+            <h3>2. Backend Connection</h3>
+            <button onclick="testBackend()">Test Backend API</button>
+            <p><strong>Status:</strong> <span class="status pending" id="backendStatus">Not tested</span></p>
+            <div id="backendLog" class="log" style="display: none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>3. CORS Test</h3>
+            <button onclick="testCORS()">Test CORS</button>
+            <p><strong>Status:</strong> <span class="status pending" id="corsStatus">Not tested</span></p>
+            <div id="corsLog" class="log" style="display: none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>4. Google OAuth Test</h3>
+            <p>Go to the actual login page to test Google Sign-In:</p>
+            <button onclick="goToLogin()">Open Login Page</button>
+            <p style="margin-top: 10px; font-size: 14px; color: #666;">
+                Click "Sign in with Google" and check browser console (F12) for logs.
+            </p>
+        </div>
+
+        <div class="test-section">
+            <h3>📋 Troubleshooting Checklist</h3>
+            <ul style="line-height: 2;">
+                <li id="check1">✓ Backend server running on port 8080</li>
+                <li id="check2">✓ Frontend server running on port 3003</li>
+                <li id="check3">⏳ CORS configured for localhost:3003</li>
+                <li id="check4">⏳ Google Client ID present in .env</li>
+                <li id="check5">⏳ MongoDB connected</li>
+            </ul>
+        </div>
+
+        <div class="test-section">
+            <h3>🔧 Quick Fixes</h3>
+            <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin-top: 10px;">
+                <p><strong>If Google Sign-In is blocked:</strong></p>
+                <ol>
+                    <li>Open <a href="https://console.cloud.google.com/" target="_blank">Google Cloud Console</a></li>
+                    <li>Go to Credentials → Your OAuth 2.0 Client ID</li>
+                    <li>Add to <strong>Authorized JavaScript origins</strong>:
+                        <br><code>http://localhost:3003</code>
+                    </li>
+                    <li>Add to <strong>Authorized redirect URIs</strong>:
+                        <br><code>http://localhost:3003</code>
+                    </li>
+                    <li>Save and clear browser cache</li>
+                    <li>Test in incognito window</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Environment check
+        const backendUrl = 'http://localhost:8080';
+        const frontendUrl = window.location.origin;
+        
+        document.getElementById('backendUrl').textContent = backendUrl;
+        document.getElementById('frontendUrl').textContent = frontendUrl;
+        document.getElementById('clientId').textContent = 'Loading...';
+        
+        // Check if running on correct port
+        if (window.location.port === '3003') {
+            document.getElementById('envStatus').textContent = '✓ Running on correct port';
+            document.getElementById('envStatus').className = 'status success';
+        } else {
+            document.getElementById('envStatus').textContent = `⚠ Running on port ${window.location.port} (expected 3003)`;
+            document.getElementById('envStatus').className = 'status error';
+        }
+
+        // Test backend connection
+        async function testBackend() {
+            const log = document.getElementById('backendLog');
+            const status = document.getElementById('backendStatus');
+            
+            log.style.display = 'block';
+            log.innerHTML = '⏳ Testing backend connection...\\n';
+            status.textContent = 'Testing...';
+            status.className = 'status pending';
+            
+            try {
+                const response = await fetch(`${backendUrl}/`);
+                const data = await response.json();
+                
+                log.innerHTML += `✓ Response: ${JSON.stringify(data, null, 2)}\\n`;
+                log.innerHTML += `✓ Status: ${response.status}\\n`;
+                
+                status.textContent = '✓ Backend online';
+                status.className = 'status success';
+                document.getElementById('check1').innerHTML = '✓ Backend server running on port 8080';
+            } catch (error) {
+                log.innerHTML += `✗ Error: ${error.message}\\n`;
+                status.textContent = '✗ Backend offline';
+                status.className = 'status error';
+            }
+        }
+
+        // Test CORS
+        async function testCORS() {
+            const log = document.getElementById('corsLog');
+            const status = document.getElementById('corsStatus');
+            
+            log.style.display = 'block';
+            log.innerHTML = '⏳ Testing CORS configuration...\\n';
+            status.textContent = 'Testing...';
+            status.className = 'status pending';
+            
+            try {
+                const response = await fetch(`${backendUrl}/api/auth/google`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ credential: 'test_token' })
+                });
+                
+                log.innerHTML += `✓ CORS working! Response status: ${response.status}\\n`;
+                
+                if (response.status === 400) {
+                    log.innerHTML += `✓ Endpoint accessible (invalid token is expected)\\n`;
+                    status.textContent = '✓ CORS configured';
+                    status.className = 'status success';
+                    document.getElementById('check3').innerHTML = '✓ CORS configured for localhost:3003';
+                } else {
+                    const data = await response.json();
+                    log.innerHTML += `Response: ${JSON.stringify(data, null, 2)}\\n`;
+                    status.textContent = '⚠ Unexpected response';
+                    status.className = 'status pending';
+                }
+            } catch (error) {
+                log.innerHTML += `✗ CORS Error: ${error.message}\\n`;
+                log.innerHTML += `\\n🔧 Fix: Add "http://localhost:3003" to backend CORS origins\\n`;
+                status.textContent = '✗ CORS blocked';
+                status.className = 'status error';
+            }
+        }
+
+        // Go to login page
+        function goToLogin() {
+            window.location.href = '/login';
+        }
+
+        // Auto-run tests on load
+        window.addEventListener('load', () => {
+            setTimeout(testBackend, 500);
+            setTimeout(testCORS, 1500);
+        });
+    </script>
+</body>
+</html>

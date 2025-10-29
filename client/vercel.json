@@ -1,0 +1,29 @@
+{
+  "version": 2,
+  "name": "my-ecommerce-app",
+  "builds": [
+    {
+      "src": "package.json",
+      "use": "@vercel/static-build",
+      "config": {
+        "distDir": "dist"
+      }
+    }
+  ],
+  "routes": [
+    {
+      "src": "/assets/(.*)",
+      "dest": "/assets/$1"
+    },
+    {
+      "src": "/.*",
+      "dest": "/index.html"
+    }
+  ],
+  "build": {
+    "env": {
+      "VITE_API_URL": "https://your-backend-url.onrender.com/api",
+      "VITE_GOOGLE_CLIENT_ID": "811816377941-lr3nmv53p3o2dso13fsh4sn66abv96hb.apps.googleusercontent.com"
+    }
+  }
+}
